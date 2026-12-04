@@ -344,6 +344,7 @@ void D3D11RegionBlur::DispatchRegionBlur(
     ValidateRegionBlurDesc(desc, kFunction);
 
     BlurDesc blurDesc = {};
+    blurDesc.srcFormat = srcFormat;
     blurDesc.mode = desc.blurMode;
     blurDesc.srcRect = srcRect;
     blurDesc.dstRect = { 0, 0, dstRect.width, dstRect.height };

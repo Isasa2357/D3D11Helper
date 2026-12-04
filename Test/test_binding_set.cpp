@@ -409,6 +409,21 @@ int main() {
         TestGlobalUnbind(device, context);
     });
 
+    TestUtil::Run("Graphics bindings use the selected stage and slot", [&] {
+        auto buffer = CreateStructuredBuffer(device);
+        auto srv = CreateStructuredSrv(device, buffer.Get());
+        D3D11GraphicsBindingSet graphics;
+        graphics.SetShaderResource(D3D11GraphicsStage::Vertex, 3, srv.Get());
+        graphics.SetShaderResource(D3D11GraphicsStage::Pixel, 3, nullptr);
+        graphics.Bind(context);
+        ComPtr<ID3D11ShaderResourceView> vs, ps;
+        context->VSGetShaderResources(3, 1, vs.GetAddressOf());
+        context->PSGetShaderResources(3, 1, ps.GetAddressOf());
+        Require(vs.Get() == srv.Get() && !ps.Get(), "incorrect shader stage");
+        graphics.SetShaderResource(D3D11GraphicsStage::Vertex, 3, nullptr);
+        graphics.Bind(context);
+    });
+
     TestUtil::Run("Scoped bindings restore all compute resources", [&] {
         TestScopedRestoreAllComputeResources(device, context);
     });

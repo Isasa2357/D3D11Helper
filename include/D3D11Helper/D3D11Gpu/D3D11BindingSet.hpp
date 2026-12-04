@@ -9,8 +9,35 @@
 #include <D3D11Helper/D3D11Foundation/D3D11Common.hpp>
 
 #include <array>
+#include <vector>
 
 namespace D3D11CoreLib {
+
+enum class D3D11GraphicsStage { Vertex, Hull, Domain, Geometry, Pixel };
+
+// Pointers are borrowed. Each configured stage binds the span between the
+// first and last configured slot of each kind, clearing gaps within that span.
+class D3D11GraphicsBindingSet {
+public:
+    void SetShaderResource(D3D11GraphicsStage stage, UINT slot, ID3D11ShaderResourceView* view);
+    void SetConstantBuffer(D3D11GraphicsStage stage, UINT slot, ID3D11Buffer* buffer);
+    void SetSampler(D3D11GraphicsStage stage, UINT slot, ID3D11SamplerState* sampler);
+    void Bind(ID3D11DeviceContext* context) const;
+    void Clear() noexcept { stages_ = {}; }
+
+private:
+    template<class T> struct Slots {
+        UINT first = 0;
+        std::vector<T*> values;
+        void Set(UINT slot, T* value);
+    };
+    struct Stage {
+        Slots<ID3D11ShaderResourceView> resources;
+        Slots<ID3D11Buffer> constants;
+        Slots<ID3D11SamplerState> samplers;
+    };
+    std::array<Stage, 5> stages_{};
+};
 
 class D3D11ComputeBindingSet {
 public:

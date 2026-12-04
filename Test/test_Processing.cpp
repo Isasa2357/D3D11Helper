@@ -239,3 +239,46 @@ TEST(Processing, RemapCompositeAndP010) {
         CHECK_EQ(ReadbackRgba8(*core, p010Out).size(), 4u * 4u * 4u);
     }
 }
+
+TEST(Processing, CrossBackendPixelContract) {
+    REQUIRE_CORE(core);
+    Fixture fx(core);
+    if (!fx.processing.SupportsRgba8Uav()) return;
+
+    const std::vector<uint8_t> white(16, 255);
+    const std::vector<uint8_t> black = {0,0,0,255, 0,0,0,255, 0,0,0,255, 0,0,0,255};
+    auto src = CreateTexture2DFromRGBA(*core, white.data(), 4, 1, D3D11_BIND_SHADER_RESOURCE);
+    auto base = CreateTexture2DFromRGBA(*core, black.data(), 4, 1, D3D11_BIND_SHADER_RESOURCE);
+    D3D11Compositor compositor;
+    compositor.Initialize(fx.processing);
+    auto dst = compositor.CreateOutputTexture(*core, 4, 1, DXGI_FORMAT_R8G8B8A8_UNORM);
+    CompositeDesc composite{};
+    composite.opacity = 0.5f;
+    compositor.DispatchComposite(core->GetImmediateContext(), base, src, dst, composite);
+    auto pixels = ReadbackRgba8(*core, dst);
+    RequireByteNear(pixels[0], 128, 1, "half-opacity white", 0);
+
+    const float coordinates[] = {-0.25f, 0, 0, 0, 1, 0, 2, 0};
+    auto map = CreateTexture2DFromMemory(*core, coordinates, 4, 1, DXGI_FORMAT_R32G32_FLOAT,
+        sizeof(coordinates), D3D11_BIND_SHADER_RESOURCE);
+    D3D11Remapper remapper;
+    remapper.Initialize(fx.processing);
+    RemapDesc remap{};
+    remap.filter = ProcessingFilter::Linear;
+    remap.borderMode = RemapBorderMode::Constant;
+    remapper.DispatchRemap(core->GetImmediateContext(), src, map, dst, remap);
+    pixels = ReadbackRgba8(*core, dst);
+    RequireByteNear(pixels[0], 191, 1, "quarter-pixel constant border", 0);
+
+    D3D11RegionEffect region;
+    region.Initialize(fx.processing);
+    RegionEffectDesc effect{};
+    effect.centerX = effect.centerY = 0.5f;
+    effect.radius = 1;
+    effect.edgeSoftness = 2;
+    region.DispatchRegionEffect(core->GetImmediateContext(), src, dst, effect);
+    pixels = ReadbackRgba8(*core, dst);
+    const uint8_t expected[] = {255, 255, 191, 128};
+    for (size_t i = 0; i < 4; ++i)
+        RequireByteNear(pixels[4 * i], expected[i], 1, "outward ROI feather", i);
+}

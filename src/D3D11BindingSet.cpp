@@ -45,6 +45,56 @@ void ResetComPtrRange(std::array<ComPtr<T>, N>& values, UINT first, UINT count) 
 
 } // namespace
 
+template<class T>
+void D3D11GraphicsBindingSet::Slots<T>::Set(UINT slot, T* value) {
+    if (values.empty()) first = slot;
+    if (slot < first) {
+        values.insert(values.begin(), first - slot, nullptr);
+        first = slot;
+    }
+    if (slot - first >= values.size()) values.resize(slot - first + 1);
+    values[slot - first] = value;
+}
+
+void D3D11GraphicsBindingSet::SetShaderResource(D3D11GraphicsStage stage, UINT slot, ID3D11ShaderResourceView* value) {
+    ValidateRange(slot, 1, D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT, "SetShaderResource");
+    stages_.at(static_cast<size_t>(stage)).resources.Set(slot, value);
+}
+
+void D3D11GraphicsBindingSet::SetConstantBuffer(D3D11GraphicsStage stage, UINT slot, ID3D11Buffer* value) {
+    ValidateRange(slot, 1, D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT, "SetConstantBuffer");
+    stages_.at(static_cast<size_t>(stage)).constants.Set(slot, value);
+}
+
+void D3D11GraphicsBindingSet::SetSampler(D3D11GraphicsStage stage, UINT slot, ID3D11SamplerState* value) {
+    ValidateRange(slot, 1, D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT, "SetSampler");
+    stages_.at(static_cast<size_t>(stage)).samplers.Set(slot, value);
+}
+
+void D3D11GraphicsBindingSet::Bind(ID3D11DeviceContext* context) const {
+    ValidateContext(context, "D3D11GraphicsBindingSet::Bind");
+    using Context = ID3D11DeviceContext;
+    const auto bind = [context](const auto& slots, auto setter) {
+        if (!slots.values.empty()) {
+            (context->*setter)(slots.first, static_cast<UINT>(slots.values.size()), slots.values.data());
+        }
+    };
+    static constexpr decltype(&Context::VSSetShaderResources) resources[] = {
+        &Context::VSSetShaderResources, &Context::HSSetShaderResources, &Context::DSSetShaderResources, &Context::GSSetShaderResources, &Context::PSSetShaderResources
+    };
+    static constexpr decltype(&Context::VSSetConstantBuffers) constants[] = {
+        &Context::VSSetConstantBuffers, &Context::HSSetConstantBuffers, &Context::DSSetConstantBuffers, &Context::GSSetConstantBuffers, &Context::PSSetConstantBuffers
+    };
+    static constexpr decltype(&Context::VSSetSamplers) samplers[] = {
+        &Context::VSSetSamplers, &Context::HSSetSamplers, &Context::DSSetSamplers, &Context::GSSetSamplers, &Context::PSSetSamplers
+    };
+    for (size_t i = 0; i < stages_.size(); ++i) {
+        bind(stages_[i].resources, resources[i]);
+        bind(stages_[i].constants, constants[i]);
+        bind(stages_[i].samplers, samplers[i]);
+    }
+}
+
 void D3D11ComputeBindingSet::SlotRange::Include(UINT slot) noexcept {
     if (count == 0) {
         first = slot;

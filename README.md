@@ -2,6 +2,8 @@
 
 **Direct3D 11** の定型処理を薄くラップした **C++17 ヘルパライブラリ**です。
 
+**v1.13.2** でD3D11版とD3D12版の画像処理仕様を統一しました。既定値と移行方法は [変更履歴](CHANGELOG.md) を参照してください。
+
 v1.13.0では、D3D11に自然な形で汎用GPU基盤を拡張しました。NV12/P010対応YUV HLSL primitive、非所有`D3D11ResourceView`、Texture2D validation、Scoped staging map、D3D11.4 interop向けFence Pointを追加しています。
 
 ```text

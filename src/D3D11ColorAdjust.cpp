@@ -26,6 +26,9 @@ struct D3D11ColorAdjustConstants {
     INT dstX = 0;
     INT dstY = 0;
 
+    UINT preserveAlpha = 1;
+    UINT reserved[3] = {};
+
     float brightness = 0.0f;
     float contrast = 1.0f;
     float gamma = 1.0f;
@@ -138,6 +141,7 @@ D3D11ColorAdjustConstants MakeColorAdjustConstants(
     c.srcY = srcRect.y;
     c.dstX = dstRect.x;
     c.dstY = dstRect.y;
+    c.preserveAlpha = desc.preserveAlpha;
     c.brightness = desc.brightness;
     c.contrast = desc.contrast;
     c.gamma = desc.gamma;

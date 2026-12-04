@@ -10,6 +10,24 @@ This project uses semantic versioning in the following style:
 
 ---
 
+## v1.13.2
+
+- Straight-alpha compositing applies opacity once. Copy preserves straight RGB;
+  Add weights RGB by source alpha and opacity. Constant-border remapping interpolates
+  individual taps, including for undistortion.
+- Supply a positive circle radius or rectangle dimensions for RegionEffect and
+  RegionBlur. Edge softness for RegionEffect extends outwards from the ROI.
+  Darken retains 50% of RGB by default. MaskOverlay defaults to opaque red;
+  PyramidBlur and PyramidRegionBlur default to one downsample level.
+- ColorAdjust preserves alpha by default. Set preserveAlpha to false to apply
+  the scalar brightness, contrast and gamma adjustment to alpha.
+- Store region effect names in shared settings. Existing numeric enum values
+  are backend-specific and retain their original meanings.
+- Rebuild consumers and deploy matching shaders with the new headers and library.
+- D3D11GraphicsBindingSet binds SRVs, constant buffers and samplers by graphics
+  stage and slot. The compute binding API remains available.
+- To reproduce the old pyramid defaults explicitly request two levels.
+
 ## v1.8.0 - Interop helpers
 
 ### Summary

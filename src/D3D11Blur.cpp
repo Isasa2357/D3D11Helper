@@ -278,9 +278,9 @@ void D3D11Blurrer::DispatchBlur(
     ValidateHasUav(scratch, kFunction, "scratch");
     ValidateHasUav(dst, kFunction, "dst");
 
-    const DXGI_FORMAT srcFormat = ResolveFormat(DXGI_FORMAT_UNKNOWN, src);
+    const DXGI_FORMAT srcFormat = ResolveFormat(desc.srcFormat, src);
     const DXGI_FORMAT scratchFormat = ResolveFormat(DXGI_FORMAT_UNKNOWN, scratch);
-    const DXGI_FORMAT dstFormat = ResolveFormat(DXGI_FORMAT_UNKNOWN, dst);
+    const DXGI_FORMAT dstFormat = ResolveFormat(desc.dstFormat, dst);
 
     if (!IsRgbaLikeFormat(srcFormat) || !IsRgbaLikeFormat(scratchFormat) || !IsRgbaLikeFormat(dstFormat)) {
         throw UnsupportedFormatError("D3D11Blurrer::DispatchBlur: only RGBA-like formats are supported");

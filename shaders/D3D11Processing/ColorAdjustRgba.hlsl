@@ -13,6 +13,9 @@ cbuffer ColorAdjustConstants : register(b0)
     int DstX;
     int DstY;
 
+    uint PreserveAlpha;
+    uint3 Reserved;
+
     float Brightness;
     float Contrast;
     float Gamma;
@@ -34,6 +37,14 @@ float3 ApplyColorAdjust(float3 rgb)
     return saturate(rgb);
 }
 
+float ApplyScalarAdjust(float v)
+{
+    v = (v - 0.5) * Contrast + 0.5 + Brightness;
+    v = saturate(v);
+    v = pow(v, 1.0 / Gamma);
+    return saturate(v);
+}
+
 [numthreads(THREAD_GROUP_X, THREAD_GROUP_Y, 1)]
 void main(uint3 tid : SV_DispatchThreadID)
 {
@@ -46,6 +57,8 @@ void main(uint3 tid : SV_DispatchThreadID)
     uint2 dstPos = uint2((uint)DstX, (uint)DstY) + p;
 
     float4 c = Src.Load(int3((int)srcPos.x, (int)srcPos.y, 0));
+    float originalAlpha = c.a;
     c.rgb = ApplyColorAdjust(c.rgb);
+    c.a = (PreserveAlpha != 0) ? originalAlpha : ApplyScalarAdjust(c.a);
     Dst[dstPos] = c;
 }

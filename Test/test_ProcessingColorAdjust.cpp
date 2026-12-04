@@ -139,7 +139,7 @@ TEST(ProcessingColorAdjust, BrightnessAndSaturationReadback) {
     }
 
     const std::vector<uint8_t> srcPixels = {
-        100, 100, 100, 255,
+        100, 100, 100, 64,
     };
 
     auto src = CreateTexture2DFromRGBA(*core, srcPixels.data(), 1, 1, D3D11_BIND_SHADER_RESOURCE);
@@ -158,5 +158,8 @@ TEST(ProcessingColorAdjust, BrightnessAndSaturationReadback) {
     RequireByteNear(got[0], 151, 2, "brightness r", 0);
     RequireByteNear(got[1], 151, 2, "brightness g", 1);
     RequireByteNear(got[2], 151, 2, "brightness b", 2);
-    CHECK_EQ(got[3], 255);
+    CHECK_EQ(got[3], 64);
+    desc.preserveAlpha = false;
+    adjuster.DispatchColorAdjust(core->GetImmediateContext(), src, dst, desc);
+    RequireByteNear(ReadbackRgba8(*core, dst)[3], 115, 1, "adjusted alpha", 3);
 }
