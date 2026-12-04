@@ -265,6 +265,14 @@ sample/25_ProcessingCustomFusedShader
 
 ## ビルド
 
+リポジトリ直下で次を実行すると、インストール済みの Visual Studio または Build Tools と、それに対応する CMake を検出して x64 の Release ライブラリをビルドします。
+
+```powershell
+.\setup.ps1
+```
+
+テストも実行する場合は `.\setup.ps1 -Test`、Debug ビルドには `-Configuration Debug` を指定します。出力先は `out/build/vs<世代>-x64` です。
+
 ```bat
 cmake -S . -B out/build/default -G "Visual Studio 17 2022" -A x64
 cmake --build out/build/default --config Debug --parallel
