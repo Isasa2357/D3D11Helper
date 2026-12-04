@@ -2,6 +2,7 @@
 #define D3D11_PROCESSING_YUV_PRIMITIVES_HLSLI
 
 #include "ProcessingCommon.hlsli"
+#include "Bt709Signal.hlsli"
 
 // Reusable, format-aware YUV helpers for application-owned fused shaders.
 //
@@ -111,9 +112,7 @@ float3 D3D11RgbToYuvSignal(float3 rgb, uint colorMatrix)
         u = (rgb.b - y) / 1.881400f;
         v = (rgb.r - y) / 1.474600f;
     } else {
-        y = dot(rgb, float3(0.212600f, 0.715200f, 0.072200f));
-        u = (rgb.b - y) / 1.855600f;
-        v = (rgb.r - y) / 1.574800f;
+        return D3D11RgbToBt709Signal(rgb);
     }
     return float3(y, u, v);
 }

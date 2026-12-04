@@ -191,6 +191,7 @@ set(D3D11HELPER_HARNESS_TEST_SOURCES
     test_ProcessingRegionEffect.cpp
     test_ProcessingRegionBlur.cpp
     test_ProcessingColorAdjust.cpp
+    test_ProcessingChromaKey.cpp
     test_ProcessingKernelFilter.cpp
     test_ProcessingMask.cpp
     test_ProcessingThreshold.cpp
@@ -222,6 +223,7 @@ set(D3D11HELPER_HARNESS_TEST_SUITES
     ProcessingRegionEffect
     ProcessingRegionBlur
     ProcessingColorAdjust
+    ProcessingChromaKey
     ProcessingKernelFilter
     ProcessingMask
     ProcessingThreshold

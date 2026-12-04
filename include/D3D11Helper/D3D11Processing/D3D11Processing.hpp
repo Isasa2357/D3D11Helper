@@ -14,6 +14,7 @@
 #include <D3D11Helper/D3D11Processing/D3D11RegionEffect.hpp>
 #include <D3D11Helper/D3D11Processing/D3D11RegionBlur.hpp>
 #include <D3D11Helper/D3D11Processing/D3D11ColorAdjust.hpp>
+#include <D3D11Helper/D3D11Processing/D3D11ChromaKeyProcessor.hpp>
 #include <D3D11Helper/D3D11Processing/D3D11KernelFilter.hpp>
 #include <D3D11Helper/D3D11Processing/D3D11MaskProcessor.hpp>
 #include <D3D11Helper/D3D11Processing/D3D11ThresholdProcessor.hpp>
