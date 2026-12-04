@@ -1,6 +1,6 @@
-﻿# D3D11Helper サンプル
+# D3D11Helper サンプル
 
-D3D11Helper の使い方を示すサンプル集です。`03_HelloTriangle` 以外はウィンドウ不要で、コンソールから実行できます。
+D3D11Helper の使い方を示すサンプル集です。
 
 | サンプル | 内容 | 主に使う機能 |
 | --- | --- | --- |
@@ -12,6 +12,27 @@ D3D11Helper の使い方を示すサンプル集です。`03_HelloTriangle` 以�
 | [`06_SharedResource`](06_SharedResource) | shared resource 作成 | shared texture / D3D11.4 fence |
 | [`07_ProcessingFusedConvertResize`](07_ProcessingFusedConvertResize) | NV12 → RGBA resize を fused dispatch で実行し、CPU readback で検証 | `D3D11ProcessingContext` / `D3D11FusedProcessor` / NV12 plane view |
 | [`08_ProcessingP010Rgba16`](08_ProcessingP010Rgba16) | P010 / RGBA16F の Processing API 使用例 | P010 plane view / `R16G16B16A16_FLOAT` / `D3D11FormatConverter` |
+| [`26_WebcamChromaKey`](26_WebcamChromaKey) | Webカメラのクロマキーをライブ調整 | `D3D11ChromaKeyProcessor` / Media Foundation |
+
+## Webカメラでクロマキーを試す
+
+リポジトリのルートで次を実行します。引数を省略すると最初のカメラを開きます。別のカメラを使う場合は実行時に `1`、`2` などの番号を渡してください。
+
+```powershell
+cmake -S . -B out/webcam -A x64 -DD3D11HELPER_BUILD_SAMPLES=ON
+cmake --build out/webcam --config Release --target D3D11Sample_26_WebcamChromaKey
+.\out\webcam\sample\Release\D3D11Sample_26_WebcamChromaKey.exe
+```
+
+**Open background...** から PNG、JPEG、BMP、TIFF などの背景画像を選べます。画像はカメラの解像度に合わせて伸縮し、選択前は単色のグレーを使います。実行中に別の画像へ切り替えられます。
+
+背景をクリックして元映像からキー色を選びます。**Hue tolerance (degrees)** は BT.709 の Cb/Cr 平面で許容する色の方向差を表します。初期値は緑を中心に ±20° で、±0～60° の範囲を 1° 刻みで調整できます。明るさが違っても色の方向が同じ緑を置換できます。RGB の最大値と最小値の差が 8/255 未満、または最大値の 10% 未満の画素は前景に残します。この条件に該当する画素をクリックすると再選択を促します。
+
+背景と判定した画素には指定画像の同じ位置の色をコピーし、前景には元のカメラ画素を使います。**Remove isolated dots** で周囲8画素と異なる孤立点を除去できます。表示は合成、元映像、二値マット（白が前景、黒が背景）から選べます。終了は Esc またはウィンドウの閉じるボタンです。
+
+**Capture** を押すと、その時点のカメラフレームを元の解像度で保存します。保存先は起動時の作業フォルダ内の `captures/<日時>/` で、ボタンの右にフルパスを表示します。どの表示モードからでも、元画像 `original.png`、背景を上書きした画像 `composite.png`、上書き位置 `overwrite_mask.png` の3枚を同時に取得できます。保存マスクでは、孤立点除去の設定を反映した最終判定で **白（255）が上書き、黒（0）が元画像を保持** です。
+
+カメラ入力には Windows の Media Foundation を使用します。クロマキーは GPU、プレビューは処理結果を読み戻して GDI で表示します。
 
 ## 位置づけ
 
